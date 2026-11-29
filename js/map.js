@@ -7,11 +7,7 @@ let distanceButton;
 let layerList;
 let lyrImagery;
 let fadeTimer = null;
-// let rainmonitor_x = null;
-// let rainmonitor_y = null;
-// let lyrRainPoints = null;
-// const urlStates = 'https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/0';
-// const urlimagery = "https://kygisserver.ky.gov/arcgis/rest/services/WGS84WM_Services/Ky_Imagery_Phase3_3IN_WGS84WM/MapServer";
+
 
 require([
   "esri/views/MapView", 
