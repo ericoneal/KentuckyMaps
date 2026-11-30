@@ -1,7 +1,6 @@
 <script setup>
 import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-home";
-import "@arcgis/map-components/components/arcgis-track";
 import "@arcgis/map-components/components/arcgis-expand";
 import "@arcgis/map-components/components/arcgis-layer-list";
 import "@arcgis/map-components/components/arcgis-legend";
@@ -53,7 +52,6 @@ function initializeMap({ currentTarget: map }) {
       @arcgisViewClick.self="queryElevation($event.detail?.mapPoint)"
     >
       <arcgis-home slot="top-left"></arcgis-home>
-      <arcgis-track slot="top-left"></arcgis-track>
       <KentuckySearch slot="top-right" />
       <arcgis-expand
         slot="top-right"

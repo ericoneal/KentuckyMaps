@@ -23,19 +23,7 @@ function dismiss() {
           Kentucky Waterfalls
         </a>
       </p>
-      <p class="offline-warning">
-        <strong>
-          Note: This site depends on a reliable web connection. Do not depend on it for navigation
-          in the field, as many of these areas have no cell connection.
-        </strong>
-      </p>
       <calcite-button slot="footer-end" kind="neutral" @click="open = false">Close</calcite-button>
     </calcite-dialog>
   </Teleport>
 </template>
-
-<style scoped>
-.offline-warning {
-  color: var(--calcite-color-status-danger, #b30000);
-}
-</style>
