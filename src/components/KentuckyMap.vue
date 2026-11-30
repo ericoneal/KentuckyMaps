@@ -11,10 +11,9 @@ import KentuckyDistanceMeasurement from "./KentuckyDistanceMeasurement.vue";
 import KentuckyOverlays from "./KentuckyOverlays.vue";
 import KentuckySearch from "./KentuckySearch.vue";
 import StartupDialog from "./StartupDialog.vue";
-import { shallowRef, useTemplateRef } from "vue";
+import { ref, shallowRef, useTemplateRef } from "vue";
 import { imageryLayerId } from "../composables/useKentuckyOverlays.js";
 import { useElevation } from "../composables/useElevation.js";
-import { useMapStatus } from "../composables/useMapStatus.js";
 
 const productionMapId = "b2f63c76af8b45cc88905994e07a7b37";
 const excludedLayerTitles = new Set([
@@ -26,12 +25,14 @@ const excludedLayerTitles = new Set([
   "States",
   "USA - States",
 ]);
-const { status, onViewReady, onViewError } = useMapStatus();
+const status = ref("loading");
 const webMap = shallowRef(null);
 const mapRegion = useTemplateRef("mapRegion");
 const { elevation, elevationVisible, queryElevation } = useElevation(() => webMap.value);
 
 function initializeMap({ currentTarget: map }) {
+  status.value = "ready";
+  if (webMap.value === map.map) return;
   map.constraints.geometry = map.extent.clone();
   map.map.allLayers.forEach((layer) => {
     if (excludedLayerTitles.has(layer.title) || layer.id === imageryLayerId) {
@@ -39,7 +40,6 @@ function initializeMap({ currentTarget: map }) {
     }
   });
   webMap.value = map.map;
-  onViewReady();
 }
 </script>
 
@@ -49,7 +49,7 @@ function initializeMap({ currentTarget: map }) {
       :item-id="productionMapId"
       popup-component-enabled
       @arcgisViewReadyChange.self="initializeMap"
-      @arcgisViewReadyError="onViewError"
+      @arcgisViewReadyError.self="status = 'error'"
       @arcgisViewClick.self="queryElevation($event.detail?.mapPoint)"
     >
       <arcgis-home slot="top-left"></arcgis-home>

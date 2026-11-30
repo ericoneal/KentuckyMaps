@@ -3,7 +3,7 @@ import { onScopeDispose, ref, watch } from "vue";
 
 const elevationLayerId = "19baad09b71-layer-24";
 
-export function useElevation(getWebMap) {
+export function useElevation(getWebMap, requestElevation = request) {
   const elevation = ref(null);
   const elevationVisible = ref(false);
   let elevationLayer;
@@ -25,7 +25,7 @@ export function useElevation(getWebMap) {
       elevationLayer.opacity = 0;
       elevationLayer.listMode = "hide";
     }
-  }, { immediate: true });
+  }, { immediate: true, flush: "sync" });
   onScopeDispose(resetReadout);
 
   function showElevation(value) {
@@ -50,7 +50,7 @@ export function useElevation(getWebMap) {
     const controller = new AbortController();
     pendingRequest = controller;
     try {
-      const { data } = await request(`${url.replace(/\/$/, "")}/identify`, {
+      const { data } = await requestElevation(`${url.replace(/\/$/, "")}/identify`, {
         responseType: "json",
         signal: controller.signal,
         query: {

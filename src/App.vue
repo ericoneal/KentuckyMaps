@@ -7,6 +7,10 @@ import KentuckyMap from "./components/KentuckyMap.vue";
 </template>
 
 <style>
+html:root {
+  color-scheme: only light;
+}
+
 html,
 body,
 #app {

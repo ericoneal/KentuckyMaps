@@ -1,6 +1,6 @@
 <script setup>
-import "@arcgis/map-components/components/arcgis-swipe";
 import "@esri/calcite-components/components/calcite-icon";
+import { onBeforeUnmount, ref } from "vue";
 import { useKentuckyOverlays } from "../composables/useKentuckyOverlays.js";
 
 const props = defineProps({ webMap: Object });
@@ -8,6 +8,28 @@ const {
   imageryLayer, hillshadeLayers, imageryVisible, hillshadeVisible, opacity,
   toggleImagery, toggleHillshade, setOpacity,
 } = useKentuckyOverlays(() => props.webMap);
+
+const loadingSwipe = ref(false);
+let disposed = false;
+onBeforeUnmount(() => { disposed = true; });
+
+async function changeHillshade() {
+  if (loadingSwipe.value) return;
+  if (customElements.get("arcgis-swipe")) {
+    toggleHillshade();
+    return;
+  }
+
+  loadingSwipe.value = true;
+  try {
+    await import("@arcgis/map-components/components/arcgis-swipe");
+    if (!disposed) toggleHillshade();
+  } catch (error) {
+    console.error("Could not load the hillshade comparison.", error);
+  } finally {
+    loadingSwipe.value = false;
+  }
+}
 </script>
 
 <template>
@@ -18,8 +40,8 @@ const {
     title="Compare hillshade"
     aria-label="Compare hillshade"
     :aria-pressed="hillshadeVisible"
-    :disabled="!hillshadeLayers.length"
-    @click="toggleHillshade"
+    :disabled="!hillshadeLayers.length || loadingSwipe"
+    @click="changeHillshade"
   >
     <calcite-icon icon="compare" scale="s" aria-hidden="true"></calcite-icon>
   </button>

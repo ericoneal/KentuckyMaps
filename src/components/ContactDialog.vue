@@ -2,7 +2,8 @@
 import "@esri/calcite-components/components/calcite-action";
 import "@esri/calcite-components/components/calcite-button";
 import "@esri/calcite-components/components/calcite-dialog";
-import { onBeforeUnmount, ref, useId, useTemplateRef } from "vue";
+import { ref, useId, useTemplateRef } from "vue";
+import { useContactSubmission } from "../composables/useContactSubmission.js";
 
 const formId = useId();
 const trigger = useTemplateRef("trigger");
@@ -13,8 +14,7 @@ const email = ref("");
 const message = ref("");
 const emailError = ref("");
 const messageError = ref("");
-const status = ref("");
-let pendingRequest;
+const { status, send } = useContactSubmission();
 
 function closeDialog() {
   open.value = false;
@@ -22,7 +22,7 @@ function closeDialog() {
 }
 
 async function submit() {
-  if (pendingRequest) return;
+  if (status.value === "sending") return;
 
   emailError.value = !email.value || emailInput.value.validity.typeMismatch
     ? "Enter a valid email address."
@@ -34,26 +34,11 @@ async function submit() {
     return;
   }
 
-  const controller = new AbortController();
-  pendingRequest = controller;
-  status.value = "sending";
-  const url = new URL("https://eaoemail.appspot.com/");
-  url.search = new URLSearchParams({ FromEmail: email.value, Message: message.value });
-  try {
-    const response = await fetch(url, { cache: "no-store", signal: controller.signal });
-    if (!response.ok) throw new Error("Email service rejected the request");
-    if (controller.signal.aborted) return;
+  if (await send(email.value, message.value)) {
     email.value = "";
     message.value = "";
-    status.value = "success";
-  } catch {
-    if (!controller.signal.aborted) status.value = "error";
-  } finally {
-    pendingRequest = undefined;
   }
 }
-
-onBeforeUnmount(() => pendingRequest?.abort());
 </script>
 
 <template>
@@ -109,6 +94,9 @@ onBeforeUnmount(() => pendingRequest?.abort());
       </p>
       <p v-if="status === 'error'" class="field-error" role="alert">
         Failed to send email. Please try again.
+      </p>
+      <p v-else-if="status === 'unconfirmed'" class="field-error" role="alert">
+        The email service did not respond in time. Delivery could not be confirmed.
       </p>
 
       <calcite-button

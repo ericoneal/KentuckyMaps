@@ -99,7 +99,8 @@ export function useKentuckySearch() {
 
   async function selectResult({ currentTarget: search, detail: { source, result } }) {
     const map = search.referenceElement;
-    const geometry = result.feature.geometry;
+    if (!map?.map) return;
+    const geometry = result?.feature?.geometry;
     const layerTitle = sourceDefinitions.find(({ itemId }) => itemId === source.layer?.portalItem?.id)?.layerTitle;
     const layer = layerTitle && map.map.layers.find(({ title }) => title === layerTitle);
     if (layer) layer.visible = true;
