@@ -1,4 +1,6 @@
 /AWS
 /data
-# js/map.js
 js/rainmonitor.js
+/node_modules/
+/dist/
+/.npm-cache/
