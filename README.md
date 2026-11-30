@@ -37,38 +37,29 @@ Tests use mocked elevation and contact requests. When exercising the contact
 form in a browser test, intercept the email endpoint before submitting valid
 fields. The legacy source is available in Git at commit `d85a357`.
 
+## Development workflow
+
+1. Switch to `main`, pull with `git pull --ff-only`, and create a feature branch.
+2. Implement the requested changes, then run `npm test` and `npm run build`.
+3. Commit and push the feature branch. Open a pull request targeting `main`.
+4. Wait for CI to pass and obtain explicit user approval before merging.
+
 ## Production deployment
 
-CI runs on pull requests targeting `main` or `feature/vue-migration` and on
-pushes to `feature/vue-migration`. Both workflows use Node.js 26 LTS.
+CI validates every pull request targeting `main`. Merging triggers a production
+deployment from `main`. Both workflows use Node.js 26 LTS. The deployment
+workflow installs dependencies, runs the tests, builds the app, and verifies
+the Pages domain, Vite root base, and `dist/CNAME` before publishing `dist/`.
+Any approval configured on the `github-pages` environment still applies.
 
-1. Before the approved cutover, record the current Pages publishing source
-   (including the branch and folder if applicable), its last known-good
-   revision, the custom domain, and HTTPS status.
-2. After review and approval, make the migration available on `main` through
-   a pull request. Coordinate that change with the Pages source switch if
-   Pages currently publishes from `main`.
-3. With explicit cutover approval, select **GitHub Actions** under
-   **Settings → Pages → Build and deployment → Source**. Confirm
-   `kentuckymap.com` remains the custom domain and HTTPS is enforced.
-   Preserve the existing DNS records. Restrict the `github-pages`
-   environment to `main` and configure required reviewers if available.
-4. In **Actions → Deploy to GitHub Pages**, choose **Run workflow** and select
-   `main`. The workflow verifies the Pages domain, Vite root base and
-   `dist/CNAME` before uploading the build. Actions-based Pages uses the
-   repository's configured custom domain.
-5. After the run succeeds, open https://kentuckymap.com/ and verify HTTPS,
-   map startup, assets, and representative tools. Record the deployed commit
-   and the workflow run as a rollback reference.
+For an approved manual redeployment, open **Actions**, select **Deploy to GitHub
+Pages**, and run it from `main`. After deployment, verify HTTPS, map startup,
+assets, and representative tools at https://kentuckymap.com/ and record the run
+and deployed commit.
 
 ### Rollback
 
-- For an Actions deployment, revert the faulty app changes through a reviewed
-  pull request to `main`, keeping the deployment workflow available. Once
-  CI passes and the rollback is approved, run the deployment workflow on
-  `main` again and verify the custom-domain site.
-- If the first cutover needs to be reversed, restore the last known-good
-  legacy revision to the original publishing branch and folder through a
-  reviewed change if that source changed. With approval, restore the original
-  Pages source and verify that the site is live over HTTPS at
-  `kentuckymap.com`. Preserve the existing DNS records.
+Revert the faulty changes through a reviewed pull request to `main` and keep
+the deployment workflow available. Once CI passes and the user approves the
+rollback, merge the revert. The resulting deployment publishes the restored
+build automatically. Verify the custom-domain site after the run succeeds.
