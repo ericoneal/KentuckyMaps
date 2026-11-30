@@ -1,27 +1,24 @@
+﻿<!doctype html>
 <html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
 
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Kentucky Map">
+    <meta property="og:description" content="Off Trail Kentucky Fun">
+    <meta property="og:url" content="https://kentuckymap.com">
+    <meta property="og:image" content="https://kentuckymap.com/images/kysearch.png">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
+    <meta property="og:site_name" content="Kentucky Map">
 
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Kentucky Map">
-  <meta property="og:description" content="Off Trail Kentucky Fun">
-  <meta property="og:url" content="https://kentuckymap.com">
-  <meta property="og:image" content="https://kentuckymap.com/images/kysearch.png">
-  <meta property="og:image:width" content="512">
-  <meta property="og:image:height" content="512">
- 
-  <meta property="og:site_name" content="Kentucky Map">
-
-  <!-- Twitter (also helps other platforms) -->
-  <meta name="twitter:card" content="Kentucky Map">
-  <meta name="twitter:title" content="Kentucky Map">
-  <meta name="twitter:description" content="Off Trail Kentucky Fun">
-  <meta name="twitter:image" content="https://kentuckymap.com/images/kysearch.png">
-
-
+    <!-- Twitter (also helps other platforms) -->
+    <meta name="twitter:card" content="Kentucky Map">
+    <meta name="twitter:title" content="Kentucky Map">
+    <meta name="twitter:description" content="Off Trail Kentucky Fun">
+    <meta name="twitter:image" content="https://kentuckymap.com/images/kysearch.png">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-YH7JJ2GJXQ"></script>
@@ -33,140 +30,16 @@
       gtag('config', 'G-YH7JJ2GJXQ');
     </script>
 
-    <link rel="apple-touch-icon" sizes="144x144" href="images/favicon/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="images/favicon/favicon-16x16.png">
-
-
-    <!-- <meta charset="utf-8" />
-    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" /> -->
+    <link rel="apple-touch-icon" sizes="144x144" href="/images/favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon/favicon-16x16.png">
     <title>Kentucky Stuff</title>
     <meta name="description" content="Off Trail Kentucky" />
-    <link rel="shortcut icon" type="image/png" href="images/favicon//favicon.ico" />
+    <link rel="shortcut icon" type="image/png" href="/images/favicon/favicon.ico" />
 
-    <link rel="stylesheet" href="https://js.arcgis.com/4.31/esri/themes/light/main.css" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css" />
-
-
- 
-   
   </head>
-
   <body>
-    <div id="viewDiv"></div>
-    <div id="elevationReadout">Elevation: --</div>
-    <div id="infoDiv">
-    </div>
-
-    <div id="toolbarDiv" class="esri-component esri-widget">
-      <button
-        id="distance"
-        class="esri-widget--button esri-interactive esri-icon-measure-line"
-        title="Distance Measurement Tool"
-      ></button>
-    </div>
-
-
-     <!-- Splash Modal -->
-  <div class="modal fade" id="startupModal" tabindex="-1" role="dialog" aria-labelledby="startupModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="startupModalLabel">Kentucky Stuff</h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
-        </div>
-        <div class="modal-body">
-          The Waterfall, Arches, and Overlook layers is the outstanding dataset gathered by Bill Fultz and Christopher Morris located here: <br/>  <a href="https://www.kylandforms.com/index.php" target="_blank">Kentucky Waterfalls </a><p></p>
-   
-          <b><font color="red"> **NOTE:  This site depends on a reliable web connection, do not depend on it for navigation in the field as many of these areas have no cell connection</b></font>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-
-  <div class="modal fade" id="emailModal" tabindex="-1" role="dialog" aria-labelledby="emailModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="emailModalLabel">Contact Me</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <form role="form">
-                    <div class="form-group">
-                        <label for="FromEmail">Your Email Address</label>
-                        <input type="email" class="form-control" id="FromEmail" name="FromEmail" placeholder="Email Address">
-                    </div>
-                    <div class="form-group">
-                        <label for="Message">Message</label>
-                        <textarea class="form-control" id="Message" name="Message" rows="5" placeholder="Message"></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-success btn-block" onclick="SendEmail($('#FromEmail').val(), $('#Message').val()); return false;">Send</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-  
-
-<!-- Coordinate Input Modal -->
-<div class="modal fade" id="xyModal" tabindex="-1" role="dialog" aria-labelledby="xyModalLabel" aria-hidden="true">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="xyModalLabel">Add Rain Monitoring Location</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label for="inputName">Place Name</label>
-          <input type="text" class="form-control" id="inputName" placeholder="Enter a name">  
-          <p></p>
-          <label for="inputToken">Rain Token</label>
-          <input type="text" class="form-control" id="inputToken" placeholder="Enter a token">
-        </div>
-      </div>
-      
-      <div class="modal-footer">
-        <button id="submitXY" type="button" class="btn btn-primary">Submit</button>
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-
-
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
   </body>
-
-
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-  
-  <script src="https://js.arcgis.com/4.31/"></script>
-  <script src="js/map.js"></script>
-   <script src="js/rainmonitor.js"></script>
-<!-- 
-
-<script>
-    window.onload = async () => {
-      startMap();
-    }
-</script>
- -->
-
 </html>
