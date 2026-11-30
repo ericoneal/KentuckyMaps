@@ -6,7 +6,10 @@ import "@arcgis/map-components/components/arcgis-expand";
 import "@arcgis/map-components/components/arcgis-layer-list";
 import "@arcgis/map-components/components/arcgis-legend";
 import KentuckyDistanceMeasurement from "./KentuckyDistanceMeasurement.vue";
+import KentuckyOverlays from "./KentuckyOverlays.vue";
 import KentuckySearch from "./KentuckySearch.vue";
+import { shallowRef } from "vue";
+import { imageryLayerId } from "../composables/useKentuckyOverlays.js";
 import { useMapStatus } from "../composables/useMapStatus.js";
 
 const productionMapId = "b2f63c76af8b45cc88905994e07a7b37";
@@ -20,14 +23,16 @@ const excludedLayerTitles = new Set([
   "USA - States",
 ]);
 const { status, onViewReady, onViewError } = useMapStatus();
+const webMap = shallowRef(null);
 
 function initializeMap({ currentTarget: map }) {
   map.constraints.geometry = map.extent.clone();
   map.map.allLayers.forEach((layer) => {
-    if (excludedLayerTitles.has(layer.title) || layer.id === "19746566705-layer-23") {
+    if (excludedLayerTitles.has(layer.title) || layer.id === imageryLayerId) {
       layer.listMode = "hide";
     }
   });
+  webMap.value = map.map;
   onViewReady();
 }
 </script>
@@ -53,6 +58,7 @@ function initializeMap({ currentTarget: map }) {
       >
         <arcgis-layer-list></arcgis-layer-list>
       </arcgis-expand>
+      <KentuckyOverlays :web-map="webMap" />
       <KentuckyDistanceMeasurement slot="top-right" />
       <arcgis-expand
         slot="bottom-left"
