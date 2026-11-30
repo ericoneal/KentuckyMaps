@@ -14,8 +14,7 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. Internet access is required for the Web
-Map, its data services, and SDK runtime assets. Location tracking requires
-browser permission and a secure context such as HTTPS or localhost.
+Map, its data services, and SDK runtime assets.
 
 In PowerShell, use `npm.cmd` in place of `npm` if the execution policy
 blocks `npm.ps1`.
