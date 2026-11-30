@@ -5,11 +5,13 @@ import "@arcgis/map-components/components/arcgis-track";
 import "@arcgis/map-components/components/arcgis-expand";
 import "@arcgis/map-components/components/arcgis-layer-list";
 import "@arcgis/map-components/components/arcgis-legend";
+import ElevationReadout from "./ElevationReadout.vue";
 import KentuckyDistanceMeasurement from "./KentuckyDistanceMeasurement.vue";
 import KentuckyOverlays from "./KentuckyOverlays.vue";
 import KentuckySearch from "./KentuckySearch.vue";
 import { shallowRef } from "vue";
 import { imageryLayerId } from "../composables/useKentuckyOverlays.js";
+import { useElevation } from "../composables/useElevation.js";
 import { useMapStatus } from "../composables/useMapStatus.js";
 
 const productionMapId = "b2f63c76af8b45cc88905994e07a7b37";
@@ -24,6 +26,7 @@ const excludedLayerTitles = new Set([
 ]);
 const { status, onViewReady, onViewError } = useMapStatus();
 const webMap = shallowRef(null);
+const { elevation, elevationVisible, queryElevation } = useElevation(() => webMap.value);
 
 function initializeMap({ currentTarget: map }) {
   map.constraints.geometry = map.extent.clone();
@@ -44,6 +47,7 @@ function initializeMap({ currentTarget: map }) {
       popup-component-enabled
       @arcgisViewReadyChange.self="initializeMap"
       @arcgisViewReadyError="onViewError"
+      @arcgisViewClick.self="queryElevation($event.detail?.mapPoint)"
     >
       <arcgis-home slot="top-left"></arcgis-home>
       <arcgis-track slot="top-left"></arcgis-track>
@@ -71,6 +75,7 @@ function initializeMap({ currentTarget: map }) {
         <arcgis-legend></arcgis-legend>
       </arcgis-expand>
     </arcgis-map>
+    <ElevationReadout :value="elevation" :visible="elevationVisible" />
     <p v-if="status !== 'ready'" class="map-status" role="status">
       {{ status === "error" ? "The Kentucky map could not load." : "Loading Kentucky map…" }}
     </p>
