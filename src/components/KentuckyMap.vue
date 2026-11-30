@@ -2,14 +2,32 @@
 import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-home";
 import "@arcgis/map-components/components/arcgis-track";
+import "@arcgis/map-components/components/arcgis-expand";
+import "@arcgis/map-components/components/arcgis-layer-list";
+import "@arcgis/map-components/components/arcgis-legend";
+import KentuckyDistanceMeasurement from "./KentuckyDistanceMeasurement.vue";
 import KentuckySearch from "./KentuckySearch.vue";
 import { useMapStatus } from "../composables/useMapStatus.js";
 
 const productionMapId = "b2f63c76af8b45cc88905994e07a7b37";
+const excludedLayerTitles = new Set([
+  "World Dark Gray Reference",
+  "World Dark Gray Base",
+  "Elevation",
+  "Hillshade",
+  "Kentucky",
+  "States",
+  "USA - States",
+]);
 const { status, onViewReady, onViewError } = useMapStatus();
 
 function initializeMap({ currentTarget: map }) {
   map.constraints.geometry = map.extent.clone();
+  map.map.allLayers.forEach((layer) => {
+    if (excludedLayerTitles.has(layer.title) || layer.id === "19746566705-layer-23") {
+      layer.listMode = "hide";
+    }
+  });
   onViewReady();
 }
 </script>
@@ -25,6 +43,27 @@ function initializeMap({ currentTarget: map }) {
       <arcgis-home slot="top-left"></arcgis-home>
       <arcgis-track slot="top-left"></arcgis-track>
       <KentuckySearch slot="top-right" />
+      <arcgis-expand
+        slot="top-right"
+        group="map-tools"
+        expand-icon="layers"
+        expand-tooltip="Show layer list"
+        collapse-tooltip="Hide layer list"
+        modal-disabled
+      >
+        <arcgis-layer-list></arcgis-layer-list>
+      </arcgis-expand>
+      <KentuckyDistanceMeasurement slot="top-right" />
+      <arcgis-expand
+        slot="bottom-left"
+        group="map-tools"
+        expand-icon="legend"
+        expand-tooltip="Show legend"
+        collapse-tooltip="Hide legend"
+        modal-disabled
+      >
+        <arcgis-legend></arcgis-legend>
+      </arcgis-expand>
     </arcgis-map>
     <p v-if="status !== 'ready'" class="map-status" role="status">
       {{ status === "error" ? "The Kentucky map could not load." : "Loading Kentucky map…" }}
