@@ -5,11 +5,13 @@ import "@arcgis/map-components/components/arcgis-track";
 import "@arcgis/map-components/components/arcgis-expand";
 import "@arcgis/map-components/components/arcgis-layer-list";
 import "@arcgis/map-components/components/arcgis-legend";
+import ContactDialog from "./ContactDialog.vue";
 import ElevationReadout from "./ElevationReadout.vue";
 import KentuckyDistanceMeasurement from "./KentuckyDistanceMeasurement.vue";
 import KentuckyOverlays from "./KentuckyOverlays.vue";
 import KentuckySearch from "./KentuckySearch.vue";
-import { shallowRef } from "vue";
+import StartupDialog from "./StartupDialog.vue";
+import { shallowRef, useTemplateRef } from "vue";
 import { imageryLayerId } from "../composables/useKentuckyOverlays.js";
 import { useElevation } from "../composables/useElevation.js";
 import { useMapStatus } from "../composables/useMapStatus.js";
@@ -26,6 +28,7 @@ const excludedLayerTitles = new Set([
 ]);
 const { status, onViewReady, onViewError } = useMapStatus();
 const webMap = shallowRef(null);
+const mapRegion = useTemplateRef("mapRegion");
 const { elevation, elevationVisible, queryElevation } = useElevation(() => webMap.value);
 
 function initializeMap({ currentTarget: map }) {
@@ -41,7 +44,7 @@ function initializeMap({ currentTarget: map }) {
 </script>
 
 <template>
-  <main aria-label="Kentucky map">
+  <main ref="mapRegion" aria-label="Kentucky map" tabindex="-1">
     <arcgis-map
       :item-id="productionMapId"
       popup-component-enabled
@@ -74,8 +77,10 @@ function initializeMap({ currentTarget: map }) {
       >
         <arcgis-legend></arcgis-legend>
       </arcgis-expand>
+      <ContactDialog />
     </arcgis-map>
     <ElevationReadout :value="elevation" :visible="elevationVisible" />
+    <StartupDialog @dismiss="mapRegion?.focus()" />
     <p v-if="status !== 'ready'" class="map-status" role="status">
       {{ status === "error" ? "The Kentucky map could not load." : "Loading Kentucky map…" }}
     </p>
