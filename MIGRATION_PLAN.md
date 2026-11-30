@@ -30,7 +30,7 @@ Status: implemented for the active application. The incomplete rain-monitoring d
 - Obtain user acceptance before cutover. Use the approved Phase 4 deployment and rollback process.
 
 ## Phase 4 — CI/CD and agent maintenance
-Status: pending user approval for Pages cutover and production deployment.
+Status: CI and manual Pages workflows prepared. Pages cutover and production deployment are pending approval.
 
 - Add GitHub Actions PR validation and a Pages deployment workflow building dist with npm ci and npm run build; use least-privilege permissions and official Pages artifact/deploy actions. Do not enable production deployment until approved.
 - Confirm existing Pages source, custom domain, HTTPS and rollback procedure with owner. Preserve CNAME and DNS. Switch Pages source to Actions only with explicit approval; merge only after validation.
