@@ -39,6 +39,7 @@ onUnmounted(() => layer.destroy());
     <arcgis-oriented-imagery-viewer
       v-if="expanded && layerStatus === 'ready'"
       :layer.prop="layer"
+      navigation-tool-active
       label="KentuckyFromAbove oblique imagery"
     ></arcgis-oriented-imagery-viewer>
     <p v-else-if="expanded" class="imagery-status" role="status">
