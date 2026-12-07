@@ -5,15 +5,15 @@ import "@arcgis/map-components/components/arcgis-expand";
 import "@arcgis/map-components/components/arcgis-layer-list";
 import "@arcgis/map-components/components/arcgis-legend";
 import ContactDialog from "./ContactDialog.vue";
-import ElevationReadout from "./ElevationReadout.vue";
+import CoordinatePopup from "./CoordinatePopup.vue";
 import KentuckyDistanceMeasurement from "./KentuckyDistanceMeasurement.vue";
 import KentuckyElevationProfile from "./KentuckyElevationProfile.vue";
+import KentuckyObliqueImagery from "./KentuckyObliqueImagery.vue";
 import KentuckyOverlays from "./KentuckyOverlays.vue";
 import KentuckySearch from "./KentuckySearch.vue";
 import StartupDialog from "./StartupDialog.vue";
 import { ref, shallowRef, useTemplateRef } from "vue";
 import { imageryLayerId } from "../composables/useKentuckyOverlays.js";
-import { useElevation } from "../composables/useElevation.js";
 
 const productionMapId = "b2f63c76af8b45cc88905994e07a7b37";
 const excludedLayerTitles = new Set([
@@ -28,30 +28,42 @@ const excludedLayerTitles = new Set([
 const status = ref("loading");
 const webMap = shallowRef(null);
 const mapRegion = useTemplateRef("mapRegion");
-const { elevation, elevationVisible, queryElevation } = useElevation(() => webMap.value);
+const mapElement = useTemplateRef("mapElement");
+const coordinatePopup = useTemplateRef("coordinatePopup");
+const elevationLayerId = "19baad09b71-layer-24";
 
 function initializeMap({ currentTarget: map }) {
   status.value = "ready";
   if (webMap.value === map.map) return;
   map.constraints.geometry = map.extent.clone();
   map.map.allLayers.forEach((layer) => {
-    if (excludedLayerTitles.has(layer.title) || layer.id === imageryLayerId) {
+    if (excludedLayerTitles.has(layer.title) || layer.id === imageryLayerId || layer.id === elevationLayerId) {
       layer.listMode = "hide";
     }
+    if (layer.id === elevationLayerId) layer.opacity = 0;
   });
   webMap.value = map.map;
+}
+
+function closeCoordinatePopup() {
+  coordinatePopup.value?.reset();
+  mapElement.value?.closePopup();
 }
 </script>
 
 <template>
   <main ref="mapRegion" aria-label="Kentucky map" tabindex="-1">
     <arcgis-map
+      ref="mapElement"
       :item-id="productionMapId"
-      popup-component-enabled
+      popup-disabled
       @arcgisViewReadyChange.self="initializeMap"
       @arcgisViewReadyError.self="status = 'error'"
-      @arcgisViewClick.self="queryElevation($event.detail?.mapPoint)"
+      @arcgisViewClick.self="coordinatePopup?.show($event)"
+      @arcgisSearchStart="coordinatePopup?.reset()"
+      @arcgisSelectResult="coordinatePopup?.reset()"
     >
+      <CoordinatePopup ref="coordinatePopup" slot="popup" />
       <arcgis-home slot="top-left"></arcgis-home>
       <KentuckySearch slot="top-right" />
       <arcgis-expand
@@ -67,6 +79,7 @@ function initializeMap({ currentTarget: map }) {
       <KentuckyOverlays :web-map="webMap" />
       <KentuckyDistanceMeasurement slot="top-right" />
       <KentuckyElevationProfile slot="top-right" />
+      <KentuckyObliqueImagery slot="top-right" @activate="closeCoordinatePopup" />
       <arcgis-expand
         slot="bottom-left"
         group="map-tools"
@@ -79,7 +92,6 @@ function initializeMap({ currentTarget: map }) {
       </arcgis-expand>
       <ContactDialog />
     </arcgis-map>
-    <ElevationReadout :value="elevation" :visible="elevationVisible" />
     <StartupDialog @dismiss="mapRegion?.focus()" />
     <p v-if="status !== 'ready'" class="map-status" role="status">
       {{ status === "error" ? "The Kentucky map could not load." : "Loading Kentucky map…" }}
