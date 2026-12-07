@@ -7,6 +7,7 @@ import "@arcgis/map-components/components/arcgis-legend";
 import ContactDialog from "./ContactDialog.vue";
 import ElevationReadout from "./ElevationReadout.vue";
 import KentuckyDistanceMeasurement from "./KentuckyDistanceMeasurement.vue";
+import KentuckyElevationProfile from "./KentuckyElevationProfile.vue";
 import KentuckyOverlays from "./KentuckyOverlays.vue";
 import KentuckySearch from "./KentuckySearch.vue";
 import StartupDialog from "./StartupDialog.vue";
@@ -65,6 +66,7 @@ function initializeMap({ currentTarget: map }) {
       </arcgis-expand>
       <KentuckyOverlays :web-map="webMap" />
       <KentuckyDistanceMeasurement slot="top-right" />
+      <KentuckyElevationProfile slot="top-right" />
       <arcgis-expand
         slot="bottom-left"
         group="map-tools"
