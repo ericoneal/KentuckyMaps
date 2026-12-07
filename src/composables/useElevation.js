@@ -1,7 +1,7 @@
 import request from "@arcgis/core/request.js";
 import { onScopeDispose, ref, watch } from "vue";
 
-export const elevationLayerId = "19baad09b71-layer-24";
+const elevationLayerId = "19baad09b71-layer-24";
 
 export function useElevation(getWebMap, requestElevation = request) {
   const elevation = ref(null);
