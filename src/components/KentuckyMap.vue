@@ -66,7 +66,7 @@ function initializeMap({ currentTarget: map }) {
       </arcgis-expand>
       <KentuckyOverlays :web-map="webMap" />
       <KentuckyDistanceMeasurement slot="top-right" />
-      <KentuckyElevationProfile slot="top-right" />
+      <KentuckyElevationProfile slot="top-right" :web-map="webMap" />
       <arcgis-expand
         slot="bottom-left"
         group="map-tools"

@@ -1,20 +1,21 @@
 <script setup>
 import "@arcgis/map-components/components/arcgis-expand";
 import "@arcgis/map-components/components/arcgis-elevation-profile";
-import ElevationLayer from "@arcgis/core/layers/ElevationLayer.js";
-import { onUnmounted, useTemplateRef } from "vue";
+import { computed, useTemplateRef } from "vue";
+import { elevationLayerId } from "../composables/useElevation.js";
+import { createElevationProfileSource } from "../composables/elevationProfileSource.js";
 
-const terrain = new ElevationLayer({
-  url: "https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer",
+const props = defineProps({ webMap: Object });
+const profiles = computed(() => {
+  const url = props.webMap?.findLayerById(elevationLayerId)?.url;
+  return url ? [{ type: "query", title: "KyFromAbove terrain", source: createElevationProfileSource(url) }] : [];
 });
-const profiles = [{ type: "query", title: "Ground", source: terrain }];
 const profile = useTemplateRef("profile");
 
 function onExpandChange({ currentTarget, detail }) {
   if (detail.name === "expanded" && !currentTarget.expanded) return profile.value?.clear();
 }
 
-onUnmounted(() => terrain.destroy());
 </script>
 
 <template>
@@ -27,11 +28,13 @@ onUnmounted(() => terrain.destroy());
     @arcgisPropertyChange.self="onExpandChange"
   >
     <arcgis-elevation-profile
+      v-if="profiles.length"
       ref="profile"
       :profiles.prop="profiles"
       distance-unit="miles"
       elevation-unit="feet"
     ></arcgis-elevation-profile>
+    <p v-else>The Kentucky elevation layer is unavailable.</p>
   </arcgis-expand>
 </template>
 
