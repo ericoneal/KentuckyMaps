@@ -31,6 +31,7 @@ onUnmounted(() => terrain.destroy());
       :profiles.prop="profiles"
       distance-unit="miles"
       elevation-unit="feet"
+      hide-select-button
     ></arcgis-elevation-profile>
   </arcgis-expand>
 </template>
