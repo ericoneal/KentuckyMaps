@@ -44,7 +44,7 @@ const sourceDefinitions = [
     itemId: "2880ee87fdb04dbaac78e4634dd694c9",
     placeholder: "Waterfall Name",
     layerTitle: "Waterfalls",
-    popupFields: ["status", "Website_Link", "Image"],
+    popupFields: ["st", "u", "p"],
   },
   {
     name: "Arches",
