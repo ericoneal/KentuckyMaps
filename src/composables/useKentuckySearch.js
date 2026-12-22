@@ -7,8 +7,9 @@ function webUrl(value, base) {
   if (url?.protocol === "https:" || url?.protocol === "http:") return url.href;
 }
 
-function renderLandmarkPopup({ graphic }) {
-  const { Name, status, Website_Link, Image } = graphic.attributes;
+function renderLandmarkPopup({ graphic }, nameField, { status: statusField, website: websiteField, image: imageField }) {
+  const attributes = graphic.attributes;
+  const status = statusField && attributes[statusField];
   const content = document.createElement("div");
   if (status) {
     const label = document.createElement("strong");
@@ -16,8 +17,8 @@ function renderLandmarkPopup({ graphic }) {
     content.append(label, status, document.createElement("br"));
   }
 
-  const website = webUrl(Website_Link);
-  const photo = webUrl(Image, website);
+  const website = webUrl(attributes[websiteField]);
+  const photo = webUrl(attributes[imageField], website);
   const link = website && document.createElement("a");
   if (link) {
     link.href = website;
@@ -29,7 +30,7 @@ function renderLandmarkPopup({ graphic }) {
   if (photo) {
     const image = document.createElement("img");
     image.src = photo;
-    image.alt = Name;
+    image.alt = attributes[nameField] ?? "";
     image.style.width = "100%";
     image.style.maxWidth = "300px";
     if (link) link.replaceChildren(image);
@@ -38,47 +39,54 @@ function renderLandmarkPopup({ graphic }) {
   return content;
 }
 
+const landmarkPopupFields = { website: "Website_Link", image: "Image" };
+
 const sourceDefinitions = [
   {
     name: "Waterfall",
     itemId: "2880ee87fdb04dbaac78e4634dd694c9",
     placeholder: "Waterfall Name",
     layerTitle: "Waterfalls",
-    popupFields: ["st", "u", "p"],
+    field: "n",
+    popupFields: { status: "st", website: "u", image: "p" },
   },
   {
     name: "Arches",
     itemId: "9acb544225b5461ebc33a79698872d23",
     placeholder: "Arch Name",
     layerTitle: "Arches",
-    popupFields: ["Website_Link", "Image"],
+    popupFields: landmarkPopupFields,
   },
   {
     name: "Overlooks",
     itemId: "85f90bdcdbb54b5098145ef406fbf7a9",
     placeholder: "Overlook Name",
     layerTitle: "Overlooks",
-    popupFields: ["Website_Link", "Image"],
+    popupFields: landmarkPopupFields,
   },
   {
     name: "RRG Trails",
     itemId: "0b0074df55b444849d43e1e17f3e1426",
     placeholder: "Trail Name",
     field: "FIRST_name",
-    popupFields: [],
   },
 ];
 
 export function useKentuckySearch() {
   const sources = sourceDefinitions.map(({ itemId, name, placeholder, field = "name", popupFields }) => {
-    const outFields = [field, ...popupFields];
+    const titleField = field === "name" ? "Name" : field;
+    const outFields = [field, ...Object.values(popupFields ?? {})];
     return {
       layer: new FeatureLayer({
         portalItem: { id: itemId },
         popupEnabled: true,
-        popupTemplate: popupFields.length
-          ? { title: "{Name}", outFields, content: renderLandmarkPopup }
-          : { title: "{FIRST_name}" },
+        popupTemplate: popupFields
+          ? {
+              title: `{${titleField}}`,
+              outFields,
+              content: (feature) => renderLandmarkPopup(feature, titleField, popupFields),
+            }
+          : { title: `{${titleField}}` },
       }),
       name,
       placeholder,
