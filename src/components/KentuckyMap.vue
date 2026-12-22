@@ -4,6 +4,7 @@ import "@arcgis/map-components/components/arcgis-home";
 import "@arcgis/map-components/components/arcgis-expand";
 import "@arcgis/map-components/components/arcgis-layer-list";
 import "@arcgis/map-components/components/arcgis-legend";
+import { when } from "@arcgis/core/core/reactiveUtils.js";
 import ContactDialog from "./ContactDialog.vue";
 import CoordinatePopup from "./CoordinatePopup.vue";
 import KentuckyDistanceMeasurement from "./KentuckyDistanceMeasurement.vue";
@@ -12,7 +13,7 @@ import KentuckyObliqueImagery from "./KentuckyObliqueImagery.vue";
 import KentuckyOverlays from "./KentuckyOverlays.vue";
 import KentuckySearch from "./KentuckySearch.vue";
 import StartupDialog from "./StartupDialog.vue";
-import { ref, shallowRef, useTemplateRef } from "vue";
+import { ref, shallowRef, useTemplateRef, watch } from "vue";
 import { imageryLayerId } from "../composables/useKentuckyOverlays.js";
 
 const productionMapId = "b2f63c76af8b45cc88905994e07a7b37";
@@ -31,6 +32,17 @@ const mapRegion = useTemplateRef("mapRegion");
 const mapElement = useTemplateRef("mapElement");
 const coordinatePopup = useTemplateRef("coordinatePopup");
 const elevationLayerId = "19baad09b71-layer-24";
+const showStartupDialog = ref(false);
+
+watch(webMap, (map, _, onCleanup) => {
+  if (!map || showStartupDialog.value) return;
+  const handle = when(
+    () => map.layers.find(({ title }) => title === "Waterfalls")?.visible,
+    () => { showStartupDialog.value = true; },
+    { initial: true, once: true },
+  );
+  onCleanup(() => handle.remove());
+});
 
 function initializeMap({ currentTarget: map }) {
   status.value = "ready";
@@ -92,7 +104,7 @@ function closeCoordinatePopup() {
       </arcgis-expand>
       <ContactDialog />
     </arcgis-map>
-    <StartupDialog @dismiss="mapRegion?.focus()" />
+    <StartupDialog v-if="showStartupDialog" @dismiss="mapRegion?.focus()" />
     <p v-if="status !== 'ready'" class="map-status" role="status">
       {{ status === "error" ? "The Kentucky map could not load." : "Loading Kentucky map…" }}
     </p>
