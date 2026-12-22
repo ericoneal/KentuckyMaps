@@ -41,7 +41,7 @@ function renderLandmarkPopup({ graphic }) {
 const sourceDefinitions = [
   {
     name: "Waterfall",
-    itemId: "8907f637b54b4a059f39ac8eeb82975d",
+    itemId: "2880ee87fdb04dbaac78e4634dd694c9",
     placeholder: "Waterfall Name",
     layerTitle: "Waterfalls",
     popupFields: ["status", "Website_Link", "Image"],
